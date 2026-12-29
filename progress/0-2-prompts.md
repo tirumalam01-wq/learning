@@ -131,3 +131,77 @@ Before making changes, verify that the current branch is
 Do not assume unstated requirements. If a decision is needed and the
 project does not establish the behavior, explain the question in simple
 words and ask me before proceeding.
+
+
+
+connection:-
+
+## Ticket 0.2 — Connect item renaming
+
+### 1. Goal
+
+Connect the existing frontend rename pop-up to the backend rename endpoint
+so the new name is saved and remains after refreshing the page.
+
+### 2. Context
+
+The frontend and backend have been implemented separately.
+
+- `app/web/src/App.tsx` contains the rename pop-up.
+- `app/web/src/api.ts` contains frontend API helpers.
+- `app/web/src/App.test.tsx` contains frontend tests.
+- `app/api/lending/main.py` contains `PATCH /api/items/{item_id}`.
+- `app/api/tests/test_items.py` contains backend tests.
+
+Before making changes, verify that the current branch is
+`ticket-0-2-rename-integration`. If it is not, stop and tell me.
+
+### 3. Constraints
+
+- Follow the existing project structure and styling.
+- Preserve the double-right-click interaction.
+- Keep the existing add-item and list-item functionality working.
+- Follow the existing name rules, including allowing duplicate names.
+- Avoid unrelated changes.
+- Do not commit, push, or create a pull request.
+
+### 4. Acceptance criteria
+
+- The button in the rename pop-up says OK.
+- If the user changes the name and clicks OK, send the rename request to
+  the backend.
+- Show the new name in the list only after the backend confirms success.
+- On success:
+  - Close the rename pop-up.
+  - Show "Item renamed successfully" at the top center of the page.
+  - Make the success message disappear after 3 seconds.
+  - The renamed item must remain changed after refreshing the page.
+- If the user does not change the name, clicking OK closes the pop-up
+  without sending a request or showing a success message.
+- If the backend returns a failure:
+  - Keep the rename pop-up open with the entered name.
+  - Show a clear failure message and the error code.
+  - Allow the user to try again.
+- If the backend cannot be reached:
+  - Show a pop-up saying "Cannot connect to the server. Please try again."
+  - After that pop-up is closed, keep the rename pop-up open with the
+    entered name so the user can retry.
+  - Show useful error details in the browser's Developer Tools Console.
+    The request should also be inspectable in the Network tab.
+- Keep the existing Cancel behavior.
+- Remove the temporary frontend-only rename behavior when it is no longer
+  needed.
+
+### 5. Verification
+
+- Add or update tests for successful and failed requests, unchanged names,
+  and persistence after reloading.
+- Run the relevant frontend and backend tests.
+- Provide simple steps for me to test the connected feature manually.
+- Report the files changed, tests run, results, and any limitations.
+
+### 6. Clarification
+
+Do not assume unstated requirements. If a decision is needed and the
+project does not establish the behavior, explain the question in simple
+words and ask me before proceeding.

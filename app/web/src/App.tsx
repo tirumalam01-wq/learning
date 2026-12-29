@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from "react";
-import { addItem, listItems, type Item } from "./api";
+import { addItem, ApiError, listItems, renameItem, type Item } from "./api";
 import "./rename.css";
 
 export function App() {
@@ -9,15 +9,14 @@ export function App() {
   const [renaming, setRenaming] = useState<Item | null>(null);
   const [renameName, setRenameName] = useState("");
   const [renameError, setRenameError] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [success, setSuccess] = useState(false);
   const lastRightClick = useRef<{ id: number; time: number } | null>(null);
-  const renamedItems = useRef<Record<number, string>>({});
+  const successTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   async function refresh() {
     try {
-      setItems((await listItems()).map((item) => ({
-        ...item,
-        name: renamedItems.current[item.id] ?? item.name,
-      })));
+      setItems(await listItems());
       setError("");
     } catch {
       setError("The items could not be loaded. Check that the API is running.");
@@ -26,6 +25,7 @@ export function App() {
 
   useEffect(() => {
     void refresh();
+    return () => { if (successTimer.current) clearTimeout(successTimer.current); };
   }, []);
 
   async function submit(event: FormEvent) {
@@ -53,7 +53,7 @@ export function App() {
     }
   }
 
-  function saveRename(event: FormEvent) {
+  async function saveRename(event: FormEvent) {
     event.preventDefault();
     const trimmedName = renameName.trim();
     if (!trimmedName || trimmedName.length > 80) {
@@ -61,15 +61,37 @@ export function App() {
       return;
     }
     if (!renaming) return;
-    renamedItems.current[renaming.id] = trimmedName;
+    if (trimmedName === renaming.name) {
+      setRenaming(null);
+      return;
+    }
+    setSaving(true);
+    setRenameError("");
+    try {
+      await renameItem(renaming.id, trimmedName);
+    } catch (cause) {
+      if (cause instanceof ApiError) {
+        setRenameError(`The item could not be renamed. Error code: ${cause.status}.`);
+      } else {
+        console.error("Could not rename item: request failed", cause);
+        window.alert("Cannot connect to the server. Please try again.");
+      }
+      setSaving(false);
+      return;
+    }
     setItems((current) => current?.map((item) =>
       item.id === renaming.id ? { ...item, name: trimmedName } : item,
     ) ?? null);
     setRenaming(null);
+    setSaving(false);
+    setSuccess(true);
+    if (successTimer.current) clearTimeout(successTimer.current);
+    successTimer.current = setTimeout(() => setSuccess(false), 3000);
   }
 
   return (
     <main>
+      {success && <p className="rename-success" role="status">Item renamed successfully</p>}
       <h1>Lending desk</h1>
       <form onSubmit={submit}>
         <label htmlFor="name">Item name</label>
@@ -97,10 +119,10 @@ export function App() {
             <h2 id="rename-title">Rename item</h2>
             <form onSubmit={saveRename}>
               <label htmlFor="rename-name">Item name</label>
-              <input id="rename-name" value={renameName} maxLength={80} autoFocus
+              <input id="rename-name" value={renameName} maxLength={80} autoFocus disabled={saving}
                 onChange={(event) => setRenameName(event.target.value)} />
-              <button type="submit">Save</button>
-              <button type="button" onClick={() => setRenaming(null)}>Cancel</button>
+              <button type="submit" disabled={saving}>OK</button>
+              <button type="button" disabled={saving} onClick={() => setRenaming(null)}>Cancel</button>
             </form>
             {renameError && <p role="alert">{renameError}</p>}
           </div>

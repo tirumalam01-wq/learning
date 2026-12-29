@@ -11,3 +11,13 @@
   padding: 1.5rem;
   max-width: 40rem;
 }
+
+.rename-success {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  background: white;
+  padding: 0.5rem 1rem;
+  border: 1px solid #555;
+}
