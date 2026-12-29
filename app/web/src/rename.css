@@ -1,0 +1,13 @@
+.rename-overlay {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgb(0 0 0 / 0.35);
+}
+
+.rename-dialog {
+  background: white;
+  padding: 1.5rem;
+  max-width: 40rem;
+}
