@@ -1,0 +1,24 @@
+.venv/
+node_modules/
+dist/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.tsbuildinfo
+.DS_Store
+
+# Keys and local settings
+.env*
+!.env.example
+*.pem
+.claude/settings.local.json
+
+# Databases and their copies
+*.db*
+*.sqlite*
+
+# Recordings
+*.mp4
+*.mov
+*.webm
+*.mkv
