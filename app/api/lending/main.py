@@ -3,7 +3,7 @@
 import sqlite3
 from typing import Annotated
 
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from pydantic import BaseModel, StringConstraints
 
@@ -42,14 +42,3 @@ def add_item(new_item: NewItem, db: Database) -> Item:
     db.commit()
     assert cursor.lastrowid is not None
     return Item(id=cursor.lastrowid, name=new_item.name)
-
-
-@app.patch("/api/items/{item_id}")
-def rename_item(item_id: int, new_item: NewItem, db: Database) -> dict[str, str]:
-    cursor = db.execute(
-        "UPDATE items SET name = ? WHERE id = ?", (new_item.name, item_id)
-    )
-    if cursor.rowcount == 0:
-        raise HTTPException(status_code=404, detail="Item not found")
-    db.commit()
-    return {"message": "Item renamed successfully"}
