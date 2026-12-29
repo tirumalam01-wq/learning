@@ -1,1 +1,1 @@
-this is the practical for learning git and github.
+this is the practical for learning git and github. now i am doing changes for the conflict
