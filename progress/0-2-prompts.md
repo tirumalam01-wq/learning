@@ -1,5 +1,5 @@
 ## Ticket 0.2 — Rename an item: Frontend only
-
+frontend
 ### 1. Goal
 
 Add a frontend interaction that allows staff to rename an item on the
@@ -205,3 +205,257 @@ Before making changes, verify that the current branch is
 Do not assume unstated requirements. If a decision is needed and the
 project does not establish the behavior, explain the question in simple
 words and ask me before proceeding.
+
+
+
+
+
+
+## Other prompts and follow-up instructions
+
+### Initial project analysis
+
+```text
+I have the following ticket:
+
+Ticket 0.2: Rename an item
+“Staff sometimes type the wrong name. Let them rename an item on the page.”
+
+First, analyze the project to understand how this feature should fit into the existing application.
+
+Do not implement the feature or modify any files yet.
+
+Please investigate:
+
+1. What is the project, and how is it started?
+2. Which page or pages display items that staff can manage?
+3. Where is the code that displays each item and its name?
+4. How are items created, updated, and deleted today?
+5. Where is item data stored? Does it remain after refreshing the page?
+6. Is there an existing edit or rename feature, or a similar feature we can follow?
+7. Are there existing rules for item names, such as whether empty or duplicate names are allowed?
+8. What tests or manual checks already exist for this page?
+
+For each finding, mention the relevant file path and explain it in simple words.
+
+Do not assume what the ticket means if the project does not make it clear. If there are multiple possible pages or item types, list them and ask me which one the ticket refers to.
+
+At the end, provide:
+
+- A short summary of your findings.
+- The files that may need changes, with reasons.
+- Questions that must be answered before implementation.
+- Possible verification steps based on the project’s existing setup.
+
+Do not make code changes, create commits, or install anything.
+```
+
+### Frontend timing clarification
+
+```text
+Yes, the two right-clicks should happen within half a second
+(500 milliseconds) to open the rename pop-up.
+```
+
+### First backend implementation prompt
+
+This prompt was used in a GitHub Copilot session. The resulting uncommitted
+changes were later discarded from that session.
+
+```text
+## Ticket 0.2 — Rename an item: Backend only
+
+### 1. Goal
+
+Add backend support for renaming an existing Lending desk item.
+
+This is the second stage. The frontend rename pop-up is already implemented,
+but connecting it to the backend will be done in a later stage.
+
+### 2. Context
+
+First, inspect the existing backend code and tests, including:
+
+- `app/api/lending/main.py` — existing item API routes.
+- `app/api/lending/db.py` — SQLite database setup.
+- `app/api/tests/test_items.py` — existing API tests.
+
+Follow the project's current structure, validation, database handling,
+and error-response patterns.
+
+### 3. Constraints
+
+- Work only on the backend and its tests for this stage.
+- Do not modify the frontend or connect the rename pop-up to the API yet.
+- Keep the existing add-item and list-item functionality working.
+- Keep the item's existing ID when updating its name.
+- Avoid unrelated changes and unnecessary database schema changes.
+
+### 4. Acceptance criteria
+
+- Provide an API endpoint to rename an existing item using its ID.
+- Save the new name in the existing SQLite database.
+- Apply the same name rules used when adding an item:
+  - Trim spaces from the beginning and end.
+  - Reject empty or whitespace-only names.
+  - Allow a maximum of 80 characters.
+  - Allow duplicate names.
+- Return a 404 error if the item does not exist.
+- After a successful rename, fetching the items should show the updated name.
+- Use the project's existing error-handling style where applicable.
+
+### 5. Verification
+
+- Add backend tests for successful renaming, name validation, duplicate
+  names, and an item that does not exist.
+- Verify that existing backend tests still pass.
+- Run the relevant backend tests and report the results.
+- Explain how I can test the new endpoint manually using the API docs.
+- Report the files changed and any limitations.
+
+### 6. Clarification
+
+Do not assume requirements that are not stated above. If the project does
+not establish a necessary API design or behavior, explain the available
+options in simple words and ask me before proceeding.
+```
+
+### Checking where Copilot made the backend changes
+
+```text
+Before making any more changes, tell me:
+
+1. Where are the changes you made stored?
+2. Which repository and branch are they associated with?
+3. Were they committed or pushed? If yes, give me the commit ID.
+4. Were they applied to my local computer or only in this Copilot session?
+5. Has any pull request been created?
+
+Do not make, commit, push, or discard any changes. Only report the facts.
+If you cannot verify something, say so.
+```
+
+### Discarding the backend changes in the Copilot session
+
+```text
+Discard the uncommitted backend changes you made in this Copilot session.
+
+Before discarding, identify the changed files and confirm that they contain
+only changes made for the backend rename task. If you find any other changes
+or are unsure, stop and tell me.
+
+After discarding, report the worktree status.
+
+Do not change my local computer, switch branches, create commits, push,
+or create a pull request.
+```
+
+### Backend analysis
+
+```text
+## Ticket 0.2 — Backend analysis for renaming an item
+
+I want to understand what backend changes would be needed to let staff
+rename an existing item in the Lending desk app.
+
+This is an analysis task only.
+
+Inspect the existing backend code and tests. Explain in simple words:
+
+1. How items are currently added, listed, and stored.
+2. Which files are responsible for those operations.
+3. Whether an update or rename API already exists.
+4. What changes may be needed to support renaming.
+5. What existing name validation and error-handling patterns we can reuse.
+6. What tests would be needed.
+7. What decisions or questions should be resolved before implementation.
+
+Do not modify or create files. Do not install dependencies, switch
+branches, commit, push, or create a pull request.
+
+Do not assume unclear requirements. If something cannot be verified,
+say so. Include relevant file paths in your findings.
+```
+
+### Backend test-folder investigation
+
+```text
+Git reports this warning:
+
+warning: could not open directory 'app/api/.pytest-rename-run-4728/':
+Permission denied
+
+Running `icacls app\api\.pytest-rename-run-4728` also returns
+“Access is denied.”
+
+Please investigate why this temporary test folder is inaccessible and
+explain a safe way to resolve the warning.
+
+Do not delete the folder, change permissions, modify project files,
+commit, or push. Report your findings first.
+```
+
+### Backend test-folder cleanup
+
+```text
+Please inspect app/api/.pytest-rename-run-4728 using the account that
+created it.
+
+If it is empty or contains only temporary files from the pytest run,
+remove that folder. If you find anything else or cannot verify its
+contents, stop and tell me.
+
+Do not modify source files, change permissions, commit, or push.
+```
+
+### Integration analysis
+
+```text
+## Ticket 0.2 — Rename integration analysis only
+
+The frontend rename pop-up and the backend rename endpoint have been
+implemented separately. I want to understand what is needed to connect
+them so a renamed item remains changed after a page refresh.
+
+First, verify the current branch and report its name.
+
+Analyze the existing frontend, API, backend, and tests. Explain in simple
+words:
+
+1. What happens when the user currently renames an item in the frontend?
+2. How does the backend rename endpoint work?
+3. What changes are needed to connect the frontend to the endpoint?
+4. How should the frontend handle a successful response and a failed
+   response using the current project patterns?
+5. Which files may need changes, and why?
+6. What tests and manual checks would verify the integration?
+7. What decisions are unclear and need my input before implementation?
+
+Include relevant file paths and distinguish confirmed findings from
+suggestions.
+
+This is analysis only. Do not create or modify files, install dependencies,
+switch branches, commit, push, or create a pull request.
+
+Do not assume unclear requirements. If something cannot be verified,
+say so.
+```
+
+### Checking the current branch
+
+```text
+What is the current branch and latest commit in the project open in VS Code?
+Do not make any changes.
+```
+
+### Integration test-folder investigation
+
+```text
+Please inspect app/api/.pytest-integration-run-9032.
+
+Report who owns it, what it contains, and whether its contents were
+generated by the integration tests.
+
+This is an investigation only. Do not delete the folder, change its
+permissions, modify files, commit, or push.
+```
