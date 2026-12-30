@@ -46,7 +46,7 @@ export function App() {
         <button type="submit">Add item</button>
       </form>
       {error && <p role="alert">{error}</p>}
-      <h2>Items</h2>
+      <h2>Items{items !== null && ` (${items.length})`}</h2>
       {items === null && !error && <p>Loading items.</p>}
       {items?.length === 0 && <p>There are no items yet. Add the first one.</p>}
       <ul>
